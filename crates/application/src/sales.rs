@@ -263,6 +263,15 @@ pub(crate) fn kind_of(rec: &SalesDocumentRecord) -> SupplyKind {
     }
 }
 
+/// Supply kind towards a customer: always inter-state for an SEZ.
+fn kind_for(party: Option<&PartyRecord>, by_place: SupplyKind) -> SupplyKind {
+    if party.is_some_and(|p| PartyGstType::parse(&p.gst_type) == Some(PartyGstType::Sez)) {
+        SupplyKind::InterState
+    } else {
+        by_place
+    }
+}
+
 pub(crate) fn recipient_of(d: &SalesDocumentRecord) -> Recipient {
     if d.place_of_supply == OTHER_COUNTRY {
         return Recipient::Overseas;
@@ -570,6 +579,12 @@ impl<S: Store> AppCore<S> {
                 StateCode::new(b).ok()?,
             ))
         });
+        // A supply to an SEZ is inter-state wherever the unit is (IGST Act
+        // section 7(5)(b)); a credit note is taxed as its invoice was.
+        let supply_kind = match &original {
+            Some(o) => Some(kind_of(o)),
+            None => supply_kind.map(|k| kind_for(party.as_ref(), k)),
+        };
         let zero_rated = original.as_ref().map_or(input.zero_rated, |o| o.zero_rated);
         let prices_include_tax = original
             .as_ref()
@@ -949,6 +964,7 @@ impl<S: Store> AppCore<S> {
                 StateCode::new(u8::try_from(pos).ok()?).ok()?,
             ))
         });
+        let kind = kind.map(|k| kind_for(party.as_ref(), k));
         let tax_free = input.doc_type == "bill_of_supply";
         let mut lines = Vec::new();
         let mut totals = TotalsCalc::default();

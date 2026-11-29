@@ -4911,3 +4911,7 @@ async fn advances_pay_tax_adjust_later_and_refund() {
         "receipts refund suppliers only"
     );
 }
+
+// Practitioner review pack: scenarios checked against hand-worked figures.
+#[path = "review_pack.rs"]
+mod review_pack;

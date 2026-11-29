@@ -98,7 +98,7 @@ AccountsVU checks for updates itself and asks before installing one.
 
 ## What's next
 
-- **Now:** a review of the GST calculations by a practising GST professional.
+- **Next:** a review of the GST calculations by a practising GST professional (reviewer not yet found).
 - **Then:** filing returns directly from the app through a GST service provider, in addition to filing on the portal yourself.
 - **Later:** recurring invoices, payment reminders on WhatsApp or email, simple stock, e-invoice and e-way bill, and backups to a cloud folder.
 

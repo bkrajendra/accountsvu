@@ -679,7 +679,7 @@ function supplyFor(input: SalesDocumentInput) {
   const party = parties.find((p) => p.id === (original?.partyId ?? input.partyId));
   const pos = original?.placeOfSupply ?? input.placeOfSupply ?? party?.stateCode ?? null;
   const ut = [4, 26, 31, 35, 38, 97];
-  const kind: SupplyKind | null = pos == null ? null : pos !== supplier ? "inter_state" : ut.includes(pos) ? "intra_union_territory" : "intra_state";
+  const kind: SupplyKind | null = pos == null ? null : original ? original.supplyKind : pos !== supplier || party?.gstType === "sez" ? "inter_state" : ut.includes(pos) ? "intra_union_territory" : "intra_state";
   return { reg, supplier, pos, kind, party, original };
 }
 
@@ -3164,7 +3164,7 @@ function hostCommand(command: string, args: Record<string, any>): unknown {
       throw { code: "invalid_input", message: "The browser preview can't restart. Restoring runs in the desktop app.", fields: [] } satisfies Fail;
     case "check_update":
       return {
-        currentVersion: "0.2.9",
+        currentVersion: "0.2.10",
         version: "0.3.0",
         date: new Date(Date.now() - 86_400_000).toISOString(),
         notes: "AccountsVU 0.3.0 — sample release notes from the browser preview.",
@@ -3191,7 +3191,7 @@ export async function previewBackend(command: string, args: Record<string, any> 
   if (hosted !== undefined) return hosted;
   switch (command) {
     case "app_health":
-      return { appVersion: "0.2.9", schemaVersion: 14, database: "(browser preview — in memory)", organisationConfigured: !!org };
+      return { appVersion: "0.2.10", schemaVersion: 14, database: "(browser preview — in memory)", organisationConfigured: !!org };
     case "dashboard_summary":
       return {
         salesThisMonth: "0", purchasesThisMonth: "0",
